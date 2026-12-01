@@ -5,10 +5,16 @@ import plotly.graph_objects as go
 
 def get_stock_data(symbol, period='1y'):
     """Fetch stock data from Yahoo Finance"""
+    symbol = (symbol or "").strip()
+    if not symbol:
+        return None, None
     try:
         stock = yf.Ticker(symbol)
         hist = stock.history(period=period)
-        info = stock.info
+        # yfinance does not raise for unknown symbols: it returns an empty history
+        if hist is None or hist.empty:
+            return None, None
+        info = stock.info or {}
         return hist, info
     except Exception as e:
         st.error(f"Error fetching data for {symbol}: {str(e)}")
@@ -31,6 +37,12 @@ def format_number(number):
     else:
         return f"{number:.2f}"
 
+def format_dividend_yield(value):
+    """yfinance 1.8.0 already returns dividendYield as a percent (AAPL: 0.31 means 0.31%).
+    The old code multiplied by 100 again and showed 31%."""
+    return f"{value:.2f}%" if value else 'N/A'
+
+
 def get_key_metrics(info):
     """Extract key metrics from stock info"""
     metrics = {
@@ -41,7 +53,7 @@ def get_key_metrics(info):
         '52 Week Low': format_number(info.get('fiftyTwoWeekLow')),
         'Volume': format_number(info.get('volume')),
         'Avg Volume': format_number(info.get('averageVolume')),
-        'Dividend Yield': f"{info.get('dividendYield', 0)*100:.2f}%" if info.get('dividendYield') else 'N/A'
+        'Dividend Yield': format_dividend_yield(info.get('dividendYield'))
     }
     return pd.DataFrame(list(metrics.items()), columns=['Metric', 'Value'])
 
