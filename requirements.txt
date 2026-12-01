@@ -1,5 +1,7 @@
-pandas>=2.2.3
-plotly>=6.0.0
-streamlit>=1.42.2
-yfinance>=0.2.54
-requests==2.32.3
+# Versions below were tested together (Python 3.14, Windows, 2026-12-02).
+# Streamlit Community Cloud currently uses Python 3.12; see README for the untested-on-3.12 note.
+pandas==3.1.2
+plotly==7.2.0
+streamlit==1.67.0
+yfinance==1.8.0
+requests==2.34.2
