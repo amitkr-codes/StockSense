@@ -16,7 +16,7 @@ apply_custom_styles()
 
 # Header
 st.title("📈 Stock Data Visualization")
-st.markdown("Enter a stock symbol to view financial data and AI-powered recommendations")
+st.markdown("Enter a stock symbol to view market data and an AI-generated summary of the figures")
 
 # Input section
 col1, col2 = st.columns([2, 1])
@@ -35,37 +35,43 @@ if symbol:
         hist_data, stock_info = get_stock_data(symbol, period)
 
         if hist_data is not None and stock_info is not None:
-            current_price = stock_info.get('currentPrice', 0) or stock_info.get("open", 0)
-            previous_close = stock_info.get('previousClose', 0)
-            price_change = current_price - previous_close
-            price_change_pct = (price_change / previous_close) * 100 if previous_close else 0
+            # Missing values are shown as N/A, never as 0
+            current_price = (
+                stock_info.get('currentPrice')
+                or stock_info.get('regularMarketPrice')
+                or float(hist_data['Close'].iloc[-1])
+            )
+            previous_close = stock_info.get('previousClose')
+            price_change = current_price - previous_close if previous_close else None
+            volume = stock_info.get('volume')
+            market_cap = stock_info.get('marketCap')
 
             col1, col2, col3 = st.columns(3)
             with col1:
                 st.metric(
                     "Current Price",
                     f"${current_price:.2f}",
-                    f"{price_change:+.2f} ({price_change_pct:+.2f}%)"
+                    f"{price_change:+.2f} ({price_change / previous_close * 100:+.2f}%)" if price_change is not None else None
                 )
             with col2:
-                st.metric("Trading Volume", f"{stock_info.get('volume', 0):,}")
+                st.metric("Trading Volume", f"{volume:,}" if volume else "N/A")
             with col3:
-                st.metric("Market Cap", f"${stock_info.get('marketCap', 0)/1e9:.2f}B")
+                st.metric("Market Cap", f"${market_cap / 1e9:.2f}B" if market_cap else "N/A")
 
-            st.plotly_chart(create_price_chart(hist_data, symbol), use_container_width=True)
+            st.plotly_chart(create_price_chart(hist_data, symbol), width="stretch")
 
-            with st.spinner('Generating AI analysis...'):
-                analysis = analyze_stock_data(hist_data, symbol, stock_info)
-                format_recommendation(analysis)
+            with st.spinner('Generating AI summary...'):
+                analysis, analysis_error = analyze_stock_data(hist_data, symbol, stock_info, current_price)
+                format_recommendation(analysis, analysis_error)
 
             st.subheader("Key Financial Metrics")
             metrics_df = get_key_metrics(stock_info)
-            st.dataframe(metrics_df, use_container_width=True)
+            st.dataframe(metrics_df, width="stretch")
 
             st.subheader("Historical Data")
             hist_df = hist_data.reset_index()
             hist_df['Date'] = hist_df['Date'].dt.date
-            st.dataframe(hist_df, use_container_width=True)
+            st.dataframe(hist_df, width="stretch")
 
             col1, col2 = st.columns(2)
             with col1:
@@ -92,4 +98,4 @@ if symbol:
 
 # Footer
 st.markdown("---")
-st.markdown("Data provided by Yahoo Finance | AI Analysis powered by Gemini")
+st.markdown("Data from Yahoo Finance (via yfinance, unofficial, may be delayed or incomplete) | AI summary by Gemini | Not financial advice")
