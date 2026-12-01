@@ -54,9 +54,9 @@ if symbol:
 
             st.plotly_chart(create_price_chart(hist_data, symbol), use_container_width=True)
 
-            with st.spinner('Generating AI analysis...'):
-                analysis = analyze_stock_data(hist_data, symbol, stock_info)
-                format_recommendation(analysis)
+            with st.spinner('Generating AI summary...'):
+                analysis, analysis_error = analyze_stock_data(hist_data, symbol, stock_info, current_price)
+                format_recommendation(analysis, analysis_error)
 
             st.subheader("Key Financial Metrics")
             metrics_df = get_key_metrics(stock_info)
