@@ -33,7 +33,7 @@ Create a key at <https://ai.google.dev/>, then use **one** of:
 | Setting | Required | Default |
 |---|---|---|
 | `GEMINI_API_KEY` | for the AI summary | none (summary disabled) |
-| `GEMINI_MODEL` | no | `gemini-2.0-flash` (check that your key can use the model you choose) |
+| `GEMINI_MODEL` | no | `gemini-3.6-flash` (the replacement Google recommends for the retired `gemini-2.0-flash`; check that your key can use the model you choose) |
 
 Never commit a real key.
 

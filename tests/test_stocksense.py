@@ -104,10 +104,30 @@ def test_successful_call_sends_key_in_header_with_timeout(monkeypatch):
     assert kwargs["timeout"] == ai.REQUEST_TIMEOUT_SECONDS
 
 
-def test_default_model_is_unchanged(monkeypatch):
+def test_default_model_is_gemini_3_6_flash(monkeypatch):
     monkeypatch.delenv("GEMINI_MODEL", raising=False)
     monkeypatch.setattr(ai, "_get_setting", lambda name, default=None: default)
-    assert ai.get_model() == "gemini-2.0-flash"
+    assert ai.DEFAULT_GEMINI_MODEL == "gemini-3.6-flash"
+    assert ai.get_model() == "gemini-3.6-flash"
+
+
+def test_gemini_model_env_override_is_used(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "custom-model")
+    assert ai.get_model() == "custom-model"
+
+
+def test_default_request_url_uses_default_model_and_keeps_key_in_header(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.setattr(ai, "_get_setting", lambda name, default=None: "fake-test-key" if name == "GEMINI_API_KEY" else default)
+    post = MagicMock(return_value=ok_response())
+    monkeypatch.setattr(ai.requests, "post", post)
+    ai.analyze_stock_data(make_history(), "TEST", INFO, 120.0)
+    args, kwargs = post.call_args
+    assert args[0] == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent"
+    assert "fake-test-key" not in args[0] and "key=" not in args[0]
+    assert kwargs["headers"]["x-goog-api-key"] == "fake-test-key"
+    assert kwargs["timeout"] == 30
 
 
 @pytest.mark.parametrize("status", [400, 403, 429, 500])

@@ -4,7 +4,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-DEFAULT_GEMINI_MODEL = "gemini-2.0-flash"  # unchanged from the original; override with GEMINI_MODEL
+DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"  # gemini-2.0-flash shut down 2026-06-01; override with GEMINI_MODEL
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 REQUEST_TIMEOUT_SECONDS = 30
 WINDOW_DAYS = 30
